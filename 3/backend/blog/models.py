@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils.text import slugify
 from markdown import markdown
+import uuid
 
 
 class User(AbstractUser):
@@ -28,7 +29,16 @@ class Category(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            base_slug = slugify(self.name)
+            if not base_slug:
+                base_slug = self.name.lower().replace(' ', '-')
+            if not base_slug:
+                base_slug = uuid.uuid4().hex[:8]
+            self.slug = base_slug
+            counter = 1
+            while Category.objects.filter(slug=self.slug).exists():
+                self.slug = f"{base_slug}-{counter}"
+                counter += 1
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -45,7 +55,16 @@ class Tag(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            base_slug = slugify(self.name)
+            if not base_slug:
+                base_slug = self.name.lower().replace(' ', '-')
+            if not base_slug:
+                base_slug = uuid.uuid4().hex[:8]
+            self.slug = base_slug
+            counter = 1
+            while Tag.objects.filter(slug=self.slug).exists():
+                self.slug = f"{base_slug}-{counter}"
+                counter += 1
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -82,14 +101,21 @@ class Article(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            base_slug = slugify(self.title)
+            if not base_slug:
+                base_slug = uuid.uuid4().hex[:8]
+            self.slug = base_slug
+            counter = 1
+            while Article.objects.filter(slug=self.slug).exists():
+                self.slug = f"{base_slug}-{counter}"
+                counter += 1
         if not self.summary and self.content:
             self.summary = self.content[:200]
         super().save(*args, **kwargs)
 
     @property
     def content_html(self):
-        return markdown(self.content, extensions=['extra', 'codehilite', 'toc'])
+        return markdown(self.content, extensions=['extra', 'toc'])
 
     def __str__(self):
         return self.title

@@ -1,8 +1,8 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   modules: ['@nuxtjs/tailwindcss'],
   css: [
+    '~/assets/css/main.css',
     'highlight.js/styles/github.css'
   ],
   app: {
@@ -23,14 +23,5 @@ export default defineNuxtConfig({
       apiBase: process.env.API_BASE_URL || 'http://localhost:8000/api'
     }
   },
-  vite: {
-    server: {
-      proxy: {
-        '/api': {
-          target: 'http://localhost:8000',
-          changeOrigin: true
-        }
-      }
-    }
-  }
+  ssr: true,
 })

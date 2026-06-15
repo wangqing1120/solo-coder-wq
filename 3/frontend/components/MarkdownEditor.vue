@@ -28,32 +28,37 @@
 </template>
 
 <script setup>
-import { marked } from 'marked'
+import { Marked } from 'marked'
 import hljs from 'highlight.js'
-import DOMPurify from 'dompurify'
 
 const props = defineProps<{
   modelValue: string
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
 }>()
 
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
-marked.setOptions({
-  highlight: function (code: string, lang: string) {
-    const language = hljs.getLanguage(lang) ? lang : 'plaintext'
-    return hljs.highlight(code, { language }).value
-  },
+const markedInstance = new Marked({
   breaks: true,
-  gfm: true
+  gfm: true,
+})
+
+markedInstance.use({
+  renderer: {
+    code({ text, lang }: { text: string; lang?: string }) {
+      const language = lang && hljs.getLanguage(lang) ? lang : 'plaintext'
+      const highlighted = hljs.highlight(text, { language }).value
+      return `<pre><code class="hljs language-${language}">${highlighted}</code></pre>`
+    }
+  }
 })
 
 const renderedMarkdown = computed(() => {
-  const raw = marked.parse(props.modelValue || '') as string
-  return DOMPurify.sanitize(raw)
+  const raw = markedInstance.parse(props.modelValue || '') as string
+  return raw
 })
 
 const tools = [
